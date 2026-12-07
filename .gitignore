@@ -1,0 +1,34 @@
+
+# Node.js
+node_modules/
+
+# Maxfiy sozlamalar
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Log fayllari
+logs/
+*.log
+npm-debug.log*
+
+# Vaqtinchalik fayllar
+tmp/
+temp/
+.cache/
+
+# Netlify
+.netlify/
+
+# Tizim fayllari
+.DS_Store
+Thumbs.db
+
+# Muharrir sozlamalari
+.vscode/
+.idea/
+
+# Test natijalari
+coverage/
