@@ -1,1 +1,236 @@
 
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MySQL tilini o‘zbek tilida o‘rganish platformasi.">
+    <title>MySQL Studio</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+<header class="header">
+    <div class="container header-inner">
+        <a href="index.html" class="logo">
+            <span class="logo-icon">SQL</span>
+            <span>MySQL<span class="accent">Studio</span></span>
+        </a>
+
+        <nav class="navigation">
+            <a href="index.html" class="active">Bosh sahifa</a>
+            <a href="library.html">Kutubxona</a>
+            <a href="learn.html">O‘rganish</a>
+            <a href="compiler.html">Kompilyator</a>
+            <a href="checker.html">Kod tekshiruvchi</a>
+        </nav>
+
+        <div class="header-actions">
+            <button id="theme-toggle" class="icon-button" aria-label="Rang rejimi">☀</button>
+            <button id="menu-toggle" class="icon-button menu-toggle" aria-label="Menyu">☰</button>
+        </div>
+    </div>
+</header>
+
+<main>
+
+    <section class="hero">
+        <div class="container hero-inner">
+
+            <div class="hero-content">
+                <span class="eyebrow">
+                    O‘zbek tilidagi MySQL platformasi
+                </span>
+
+                <h1>
+                    MySQL tilini
+                    <span class="gradient-text">
+                        o‘rganing va amalda qo‘llang
+                    </span>
+                </h1>
+
+                <p class="hero-description">
+                    MySQL buyruqlarini o‘rganing,
+                    interaktiv mashqlar bajaring,
+                    SQL kodlarini yozing va xatolarni aniqlang.
+                </p>
+
+                <div class="hero-actions">
+                    <a href="learn.html" class="btn btn-primary">
+                        O‘rganishni boshlash
+                    </a>
+
+                    <a href="compiler.html" class="btn btn-secondary">
+                        Kompilyatorni ochish
+                    </a>
+                </div>
+            </div>
+
+            <div class="hero-preview">
+                <div class="editor-window">
+
+                    <div class="editor-header">
+                        <div class="window-dots">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                        <span>main.sql</span>
+                        <span>MySQL</span>
+                    </div>
+
+                    <pre class="code-preview"><code><span class="sql-comment">-- Yangi jadval yaratish</span>
+
+<span class="sql-keyword">CREATE TABLE</span> talabalar (
+    id <span class="sql-type">INT</span> <span class="sql-keyword">PRIMARY KEY</span>,
+    ism <span class="sql-type">VARCHAR</span>(50)
+);
+
+<span class="sql-keyword">INSERT INTO</span> talabalar
+<span class="sql-keyword">VALUES</span> (1, <span class="sql-string">'Ali'</span>);
+
+<span class="sql-keyword">SELECT</span> * <span class="sql-keyword">FROM</span> talabalar;</code></pre>
+
+                    <div class="editor-result">
+                        <span class="status-dot"></span>
+                        SQL kod namunasi
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="features">
+        <div class="container">
+
+            <div class="section-heading">
+                <span class="eyebrow">Platforma imkoniyatlari</span>
+                <h2>To‘rtta asosiy bo‘lim</h2>
+                <p>MySQL tilini nazariyadan amaliyotgacha o‘rganing.</p>
+            </div>
+
+            <div class="feature-grid">
+
+                <a href="library.html" class="feature-card">
+                    <span class="feature-number">01</span>
+                    <div class="feature-icon icon-blue">📚</div>
+                    <h3>MySQL kutubxonasi</h3>
+                    <p>
+                        SQL buyruqlari, sintaksis,
+                        tushuntirishlar va amaliy misollar.
+                    </p>
+                    <span class="feature-link">
+                        Kutubxonani ochish →
+                    </span>
+                </a>
+
+                <a href="learn.html" class="feature-card">
+                    <span class="feature-number">02</span>
+                    <div class="feature-icon icon-green">🎓</div>
+                    <h3>Kod yozishni o‘rganish</h3>
+                    <p>
+                        Buyruqlarni tanlab, bosqichma-bosqich
+                        SQL kodlarini yarating.
+                    </p>
+                    <span class="feature-link">
+                        Darslarni boshlash →
+                    </span>
+                </a>
+
+                <a href="compiler.html" class="feature-card">
+                    <span class="feature-number">03</span>
+                    <div class="feature-icon icon-purple">💻</div>
+                    <h3>Online kompilyator</h3>
+                    <p>
+                        SQL kodlarini yozish, saqlash
+                        va server orqali bajarish muhiti.
+                    </p>
+                    <span class="feature-link">
+                        Kompilyatorni ochish →
+                    </span>
+                </a>
+
+                <a href="checker.html" class="feature-card">
+                    <span class="feature-number">04</span>
+                    <div class="feature-icon icon-orange">✓</div>
+                    <h3>Kod tekshiruvchi</h3>
+                    <p>
+                        Keng tarqalgan SQL xatolarini aniqlang
+                        va tuzatish takliflarini oling.
+                    </p>
+                    <span class="feature-link">
+                        Kodni tekshirish →
+                    </span>
+                </a>
+
+            </div>
+        </div>
+    </section>
+
+    <section class="workflow">
+        <div class="container">
+
+            <div class="section-heading">
+                <h2>Qanday o‘rganiladi?</h2>
+            </div>
+
+            <div class="workflow-grid">
+
+                <div class="workflow-step">
+                    <span class="step-number">1</span>
+                    <h3>O‘qing</h3>
+                    <p>Kutubxonadan MySQL buyruqlarini o‘rganing.</p>
+                </div>
+
+                <div class="workflow-step">
+                    <span class="step-number">2</span>
+                    <h3>Mashq qiling</h3>
+                    <p>Interaktiv darslarda kod yozing.</p>
+                </div>
+
+                <div class="workflow-step">
+                    <span class="step-number">3</span>
+                    <h3>Sinab ko‘ring</h3>
+                    <p>SQL kodlaringizni tekshiring va bajaring.</p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-section">
+        <div class="container">
+            <div class="cta-box">
+                <h2>MySQL o‘rganishni boshlang</h2>
+                <p>Birinchi SQL kodingizni yarating.</p>
+
+                <a href="learn.html" class="btn btn-primary">
+                    Boshlash →
+                </a>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer class="footer">
+    <div class="container footer-inner">
+
+        <div class="footer-info">
+            <strong>MySQL Studio</strong>
+            <p>O‘zbek tilidagi MySQL ta’lim platformasi.</p>
+        </div>
+
+        <p>
+            © <span id="current-year">2026</span> MySQL Studio
+        </p>
+
+    </div>
+</footer>
+
+</body>
+</html>
