@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MySQL Studio — Kompilyator</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+    <script src="compiler.js" defer></script>
+    <style>
+        .code-editor {
+            width: 100%;
+            min-height: 350px;
+            padding: 16px;
+            background: #0d1525;
+            color: #93c5fd;
+            font-family: monospace;
+            font-size: 14px;
+            resize: vertical;
+        }
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .result-table th,
+        .result-table td {
+            padding: 12px;
+            border: 1px solid var(--border);
+            text-align: left;
+        }
+        .result-table th {
+            background: var(--surface-hover);
+        }
+        .table-scroll {
+            overflow-x: auto;
+        }
+        #result-output {
+            overflow-wrap: anywhere;
+        }
+        @media (max-width: 800px) {
+            .compiler-layout {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div class="container header-inner">
+        <a href="index.html" class="logo">
+            <span class="logo-icon">SQL</span>
+            <span>MySQL<span class="accent">Studio</span></span>
+        </a>
+
+        <nav class="navigation">
+            <a href="index.html">Bosh sahifa</a>
+            <a href="library.html">Kutubxona</a>
+            <a href="learn.html">O‘rganish</a>
+            <a href="compiler.html" class="active">Kompilyator</a>
+            <a href="checker.html">Kod tekshiruvchi</a>
+        </nav>
+
+        <div class="header-actions">
+            <button id="theme-toggle" class="icon-button" aria-label="Rang rejimi">☀</button>
+            <button id="menu-toggle" class="icon-button menu-toggle" aria-label="Menyu">☰</button>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="page-header">
+        <span class="eyebrow">SQL bajarish muhiti</span>
+        <h1>MySQL online kompilyator</h1>
+        <p>SQL kodini yozing va bajarish natijalarini ko‘ring.</p>
+    </section>
+
+    <section class="workspace compiler-layout">
+
+        <article class="panel stack">
+            <h2>SQL muharriri</h2>
+
+            <div class="toolbar">
+                <button id="run-code" class="btn btn-success">
+                    ▶ Bajarish
+                </button>
+
+                <button id="clear-code" class="btn btn-danger">
+                    Tozalash
+                </button>
+
+                <button id="example-code" class="btn btn-secondary">
+                    Namuna
+                </button>
+            </div>
+
+            <div class="editor-window">
+                <div class="editor-header">
+                    <span>main.sql</span>
+                    <span>MySQL</span>
+                </div>
+
+                <textarea
+                    id="sql-code"
+                    class="code-editor"
+                    spellcheck="false"
+                    autocomplete="off"
+                    autocapitalize="off"
+                    placeholder="SQL kodini yozing..."
+                ></textarea>
+            </div>
+
+            <div class="toolbar">
+                <button id="copy-code" class="btn btn-secondary">
+                    Nusxalash
+                </button>
+
+                <button id="download-code" class="btn btn-secondary">
+                    SQL yuklash
+                </button>
+
+                <button id="check-code" class="btn btn-primary">
+                    Kodni tekshirish
+                </button>
+            </div>
+        </article>
+
+        <article class="panel stack">
+            <h2>Bajarish natijasi</h2>
+
+            <p id="server-status" class="muted" aria-live="polite">
+                Server holati tekshirilmoqda...
+            </p>
+
+            <p id="execution-time" class="muted"></p>
+
+            <div id="result-output" aria-live="polite">
+                Natijalar shu yerda ko‘rsatiladi.
+            </div>
+        </article>
+
+    </section>
+
+</main>
+
+<footer class="footer">
+    <div class="container">
+        © <span id="current-year">2026</span> MySQL Studio
+    </div>
+</footer>
+
+</body>
+</html>
