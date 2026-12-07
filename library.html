@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MySQL buyruqlari va funksiyalari kutubxonasi">
+    <title>MySQL Studio — Kutubxona</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+    <script src="library.js" defer></script>
+</head>
+<body>
+
+<header class="header">
+    <div class="container header-inner">
+
+        <a href="index.html" class="logo">
+            <span class="logo-icon">SQL</span>
+            <span>MySQL<span class="accent">Studio</span></span>
+        </a>
+
+        <nav class="navigation" aria-label="Asosiy menyu">
+            <a href="index.html">Bosh sahifa</a>
+            <a href="library.html" class="active" aria-current="page">
+                Kutubxona
+            </a>
+            <a href="learn.html">O‘rganish</a>
+            <a href="compiler.html">Kompilyator</a>
+            <a href="checker.html">Kod tekshiruvchi</a>
+        </nav>
+
+        <div class="header-actions">
+            <button id="theme-toggle"
+                    class="icon-button"
+                    type="button"
+                    aria-label="Rang rejimini almashtirish">
+                ☀
+            </button>
+
+            <button id="menu-toggle"
+                    class="icon-button menu-toggle"
+                    type="button"
+                    aria-label="Menyuni ochish"
+                    aria-expanded="false">
+                ☰
+            </button>
+        </div>
+
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="page-header">
+        <span class="eyebrow">MySQL ma’lumotnomasi</span>
+
+        <h1>MySQL kutubxonasi</h1>
+
+        <p>
+            SQL buyruqlari, funksiyalari, sintaksisi
+            va amaliy misollarini o‘rganing.
+        </p>
+    </section>
+
+    <section class="workspace library-layout">
+
+        <aside class="sidebar">
+
+            <h2>Buyruqlar</h2>
+
+            <label for="library-search">
+                Buyruqni qidirish
+            </label>
+
+            <input
+                id="library-search"
+                class="search-input"
+                type="search"
+                placeholder="Masalan: SELECT"
+                autocomplete="off">
+
+            <label for="category-filter">
+                Kategoriya
+            </label>
+
+            <select id="category-filter">
+                <option value="all">Barcha buyruqlar</option>
+                <option value="DDL">Jadval va baza (DDL)</option>
+                <option value="DML">Ma’lumotlarni o‘zgartirish (DML)</option>
+                <option value="DQL">Ma’lumotlarni olish (DQL)</option>
+                <option value="DCL">Ruxsatlar (DCL)</option>
+                <option value="TCL">Tranzaksiyalar (TCL)</option>
+                <option value="JOIN">Jadvallarni birlashtirish</option>
+                <option value="FUNCTION">Funksiyalar</option>
+                <option value="OPERATOR">Operatorlar</option>
+                <option value="TYPE">Ma’lumot turlari</option>
+                <option value="CONSTRAINT">Cheklovlar</option>
+                <option value="ADVANCED">Murakkab buyruqlar</option>
+            </select>
+
+            <p id="command-count"
+               class="muted"
+               aria-live="polite">
+                Buyruqlar yuklanmoqda...
+            </p>
+
+            <div id="command-list" class="stack">
+            </div>
+
+        </aside>
+
+        <article class="panel stack" id="command-detail">
+
+            <div>
+                <span id="command-category" class="eyebrow">
+                    MySQL
+                </span>
+
+                <h2 id="command-title">
+                    Buyruqni tanlang
+                </h2>
+
+                <p id="command-description">
+                    Chap tomondagi ro‘yxatdan kerakli
+                    MySQL buyrug‘ini tanlang.
+                </p>
+            </div>
+
+            <section>
+                <h3>Sintaksis</h3>
+
+                <div class="editor-window">
+                    <div class="editor-header">
+                        <span>Buyruq tuzilishi</span>
+
+                        <button id="copy-syntax"
+                                class="btn btn-secondary"
+                                type="button">
+                            Nusxalash
+                        </button>
+                    </div>
+
+                    <pre class="code-preview"><code id="command-syntax">-- SQL sintaksisi</code></pre>
+                </div>
+            </section>
+
+            <section>
+                <h3>Amaliy misol</h3>
+
+                <div class="editor-window">
+                    <div class="editor-header">
+                        <span>misol.sql</span>
+
+                        <button id="copy-example"
+                                class="btn btn-secondary"
+                                type="button">
+                            Nusxalash
+                        </button>
+                    </div>
+
+                    <pre class="code-preview"><code id="command-example">-- SQL misoli</code></pre>
+                </div>
+            </section>
+
+            <section class="panel">
+                <h3>Kod qanday ishlaydi?</h3>
+
+                <p id="command-explanation">
+                    Buyruq tanlanganda tushuntirish
+                    shu yerda ko‘rsatiladi.
+                </p>
+            </section>
+
+            <section class="panel">
+                <h3>Muhim eslatma</h3>
+
+                <p id="command-note" class="muted">
+                    Buyruqqa tegishli muhim ma’lumotlar.
+                </p>
+            </section>
+
+            <div class="toolbar">
+
+                <button id="download-example"
+                        class="btn btn-secondary"
+                        type="button">
+                    SQL faylni yuklash
+                </button>
+
+                <button id="open-compiler"
+                        class="btn btn-primary"
+                        type="button">
+                    Kompilyatorda ochish
+                </button>
+
+            </div>
+
+        </article>
+
+    </section>
+
+</main>
+
+<footer class="footer">
+    <div class="container footer-inner">
+        <div>
+            <a href="index.html" class="logo">
+                <span class="logo-icon">SQL</span>
+                <span>MySQL<span class="accent">Studio</span></span>
+            </a>
+            <p>O‘rganing. Yozing. Tekshiring.</p>
+        </div>
+
+        <div class="footer-info">
+            <p>O‘zbek tilidagi ta’lim platformasi</p>
+            <p>© <span id="current-year">2026</span> MySQL Studio</p>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>
