@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MySQL Studio — O‘rganish</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+    <script src="learn.js" defer></script>
+    <style>
+        .lesson-options {
+            display: grid;
+            gap: 10px;
+            margin: 16px 0;
+        }
+        .lesson-options button {
+            text-align: left;
+            overflow-wrap: anywhere;
+        }
+        .lesson-progress {
+            width: 100%;
+            height: 12px;
+            accent-color: #3b82f6;
+        }
+        #lesson-message {
+            padding: 12px 0;
+            min-height: 48px;
+        }
+        #code-board {
+            min-height: 240px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+        @media(max-width: 600px) {
+            .learn-layout {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div class="container header-inner">
+        <a href="index.html" class="logo">
+            <span class="logo-icon">SQL</span>
+            <span>MySQL<span class="accent">Studio</span></span>
+        </a>
+        <nav class="navigation">
+            <a href="index.html">Bosh sahifa</a>
+            <a href="library.html">Kutubxona</a>
+            <a href="learn.html" class="active">O‘rganish</a>
+            <a href="compiler.html">Kompilyator</a>
+            <a href="checker.html">Kod tekshiruvchi</a>
+        </nav>
+        <div class="header-actions">
+            <button id="theme-toggle" class="icon-button" aria-label="Rang rejimi">☀</button>
+            <button id="menu-toggle" class="icon-button menu-toggle" aria-label="Menyu">☰</button>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="page-header">
+        <span class="eyebrow">Interaktiv ta’lim</span>
+        <h1>Kod yozishni o‘rganish</h1>
+        <p>To‘g‘ri buyruqlarni tanlab MySQL kodini yarating.</p>
+    </section>
+
+    <section class="panel stack">
+        <label for="lesson-select">Nima qilmoqchisiz?</label>
+        <select id="lesson-select"></select>
+
+        <label for="table-name">Jadval nomi</label>
+        <input id="table-name" value="talabalar" maxlength="64">
+
+        <button id="start-lesson" class="btn btn-primary">
+            Darsni boshlash
+        </button>
+
+        <p id="lesson-progress-text">0 / 0</p>
+        <progress id="lesson-progress" class="lesson-progress" value="0" max="100"></progress>
+    </section>
+
+    <section class="workspace learn-layout" style="margin-top:20px">
+
+        <aside class="sidebar">
+            <h2>Buyruqlar</h2>
+            <p id="lesson-question">Darsni boshlang.</p>
+            <div id="lesson-options" class="lesson-options"></div>
+            <p id="lesson-message" aria-live="polite"></p>
+        </aside>
+
+        <article class="panel stack">
+            <h2>Kod doskasi</h2>
+
+            <div class="editor-window">
+                <div class="editor-header">
+                    <span>mashq.sql</span>
+                    <span>MySQL</span>
+                </div>
+                <pre id="code-board" class="code-board"></pre>
+            </div>
+
+            <div class="toolbar">
+                <button id="copy-lesson" class="btn btn-secondary">Nusxalash</button>
+                <button id="download-lesson" class="btn btn-secondary">Yuklash</button>
+                <button id="reset-lesson" class="btn btn-danger">Qayta boshlash</button>
+                <button id="run-lesson" class="btn btn-primary" disabled>Kompilyatorda ochish</button>
+            </div>
+
+            <h3>Mustaqil mashq</h3>
+            <textarea id="practice-code" class="code-editor" placeholder="SQL kodingizni mustaqil yozing..." spellcheck="false"></textarea>
+            <button id="practice-run" class="btn btn-primary">Kompilyatorga yuborish</button>
+        </article>
+
+    </section>
+
+</main>
+
+<footer class="footer">
+    <div class="container">
+        © <span id="current-year">2026</span> MySQL Studio
+    </div>
+</footer>
+
+</body>
+</html>
