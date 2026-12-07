@@ -1,57 +1,108 @@
 
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="uz" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MySQL Studio — Kompilyator</title>
+    <meta name="description" content="MySQL online kompilyatori">
+    <title>Online kompilyator | MySQL Studio</title>
+
     <link rel="stylesheet" href="style.css">
+
     <script src="script.js" defer></script>
     <script src="compiler.js" defer></script>
+
     <style>
-        .code-editor {
+        .compiler-actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .compiler-actions .btn {
+            width: 100%;
+            min-height: 46px;
+        }
+
+        #run-code {
+            grid-column: 1 / -1;
+            min-height: 54px;
+            font-size: 17px;
+            background: linear-gradient(135deg, #22c55e, #15803d);
+            color: #ffffff;
+            box-shadow: 0 5px 15px #16a34a25;
+        }
+
+        #check-code {
+            grid-column: 1 / -1;
+        }
+
+        #sql-code {
             width: 100%;
             min-height: 350px;
-            padding: 16px;
-            background: #0d1525;
-            color: #93c5fd;
-            font-family: monospace;
-            font-size: 14px;
             resize: vertical;
         }
-        .result-table {
-            width: 100%;
-            border-collapse: collapse;
+
+        .compiler-status {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-size: 13px;
         }
-        .result-table th,
-        .result-table td {
-            padding: 12px;
-            border: 1px solid var(--border);
-            text-align: left;
-        }
-        .result-table th {
-            background: var(--surface-hover);
-        }
-        .table-scroll {
-            overflow-x: auto;
-        }
-        #result-output {
+
+        #server-status {
             overflow-wrap: anywhere;
         }
-        @media (max-width: 800px) {
-            .compiler-layout {
-                grid-template-columns: minmax(0, 1fr);
+
+        #result-output {
+            min-height: 160px;
+        }
+
+        .compiler-hint {
+            margin: 14px 0 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        @media (max-width: 480px) {
+            #sql-code {
+                min-height: 300px;
+            }
+
+            .compiler-actions .btn {
+                padding: 10px 6px;
+                font-size: 13px;
+            }
+
+            #run-code {
+                font-size: 16px;
             }
         }
     </style>
 </head>
+
 <body>
 
 <header class="header">
     <div class="container header-inner">
+
         <a href="index.html" class="logo">
-            <span class="logo-icon">SQL</span>
-            <span>MySQL<span class="accent">Studio</span></span>
+            <span class="logo-icon">
+                <svg viewBox="0 0 24 24" width="27" height="27"
+                     fill="none" stroke="currentColor" stroke-width="1.7">
+                    <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                    <path d="M3 5v14c0 4 18 4 18 0V5M3 12c0 4 18 4 18 0"/>
+                </svg>
+            </span>
+
+            <span>
+                MySQL <span class="accent">Studio</span>
+                <small>MySQL ta’lim platformasi</small>
+            </span>
         </a>
 
         <nav class="navigation">
@@ -63,91 +114,175 @@
         </nav>
 
         <div class="header-actions">
-            <button id="theme-toggle" class="icon-button" aria-label="Rang rejimi">☀</button>
-            <button id="menu-toggle" class="icon-button menu-toggle" aria-label="Menyu">☰</button>
+
+            <button
+                id="theme-toggle"
+                class="icon-button theme-toggle"
+                type="button"
+                aria-label="Rang rejimini almashtirish">
+                ☾
+            </button>
+
+            <button
+                id="menu-toggle"
+                class="icon-button menu-toggle"
+                type="button"
+                aria-label="Menyu">
+                ☰
+            </button>
+
         </div>
     </div>
 </header>
 
-<main class="container">
+<main>
 
     <section class="page-header">
-        <span class="eyebrow">SQL bajarish muhiti</span>
-        <h1>MySQL online kompilyator</h1>
-        <p>SQL kodini yozing va bajarish natijalarini ko‘ring.</p>
+        <div class="container">
+
+            <span class="eyebrow">
+                MYSQL STUDIO
+            </span>
+
+            <h1>MySQL online kompilyator</h1>
+
+            <p>
+                SQL kodlarini yozing, ishga tushiring
+                va natijalarni ko‘ring.
+            </p>
+
+        </div>
     </section>
 
-    <section class="workspace compiler-layout">
+    <section class="workspace">
+        <div class="container compiler-layout">
 
-        <article class="panel stack">
-            <h2>SQL muharriri</h2>
+            <div class="panel">
 
-            <div class="toolbar">
-                <button id="run-code" class="btn btn-success">
-                    ▶ Bajarish
-                </button>
+                <h2>SQL muharriri</h2>
 
-                <button id="clear-code" class="btn btn-danger">
-                    Tozalash
-                </button>
+                <div class="compiler-status">
 
-                <button id="example-code" class="btn btn-secondary">
-                    Namuna
-                </button>
-            </div>
+                    <span id="server-status" class="badge">
+                        Server tekshirilmoqda...
+                    </span>
 
-            <div class="editor-window">
-                <div class="editor-header">
-                    <span>main.sql</span>
-                    <span>MySQL</span>
+                    <span id="execution-time" class="muted">
+                        Vaqt: —
+                    </span>
+
                 </div>
 
                 <textarea
                     id="sql-code"
                     class="code-editor"
+                    aria-label="SQL kod yozish maydoni"
+                    placeholder="SQL kodingizni shu yerga yozing..."
                     spellcheck="false"
                     autocomplete="off"
-                    autocapitalize="off"
-                    placeholder="SQL kodini yozing..."
-                ></textarea>
+                    autocorrect="off"
+                    autocapitalize="off">-- MySQL Studio
+
+CREATE TABLE talabalar (
+    id INT PRIMARY KEY,
+    ism VARCHAR(50),
+    ball INT
+);
+
+INSERT INTO talabalar VALUES
+(1, 'Ali', 85),
+(2, 'Malika', 95),
+(3, 'Sardor', 70);
+
+SELECT * FROM talabalar;</textarea>
+
+                <div class="compiler-actions">
+
+                    <button
+                        id="run-code"
+                        class="btn btn-success"
+                        type="button">
+                        ▶ Ishga tushirish (Run)
+                    </button>
+
+                    <button
+                        id="copy-code"
+                        class="btn btn-secondary"
+                        type="button">
+                        Nusxalash
+                    </button>
+
+                    <button
+                        id="download-code"
+                        class="btn btn-secondary"
+                        type="button">
+                        SQL yuklash
+                    </button>
+
+                    <button
+                        id="clear-code"
+                        class="btn btn-secondary"
+                        type="button">
+                        Tozalash
+                    </button>
+
+                    <button
+                        id="example-code"
+                        class="btn btn-secondary"
+                        type="button">
+                        Namuna kod
+                    </button>
+
+                    <button
+                        id="check-code"
+                        class="btn btn-primary"
+                        type="button">
+                        Kodni tekshirish
+                    </button>
+
+                </div>
+
+                <p class="compiler-hint">
+                    SQL buyruqlarini nuqtali vergul (;)
+                    bilan yakunlang.
+                </p>
+
             </div>
 
-            <div class="toolbar">
-                <button id="copy-code" class="btn btn-secondary">
-                    Nusxalash
-                </button>
+            <div class="panel">
 
-                <button id="download-code" class="btn btn-secondary">
-                    SQL yuklash
-                </button>
+                <h2>Bajarish natijasi</h2>
 
-                <button id="check-code" class="btn btn-primary">
-                    Kodni tekshirish
-                </button>
+                <div id="result-output" aria-live="polite">
+
+                    <p class="muted">
+                        SQL kodini yozing va
+                        «Ishga tushirish» tugmasini bosing.
+                        Natijalar shu yerda ko‘rsatiladi.
+                    </p>
+
+                </div>
+
             </div>
-        </article>
 
-        <article class="panel stack">
-            <h2>Bajarish natijasi</h2>
-
-            <p id="server-status" class="muted" aria-live="polite">
-                Server holati tekshirilmoqda...
-            </p>
-
-            <p id="execution-time" class="muted"></p>
-
-            <div id="result-output" aria-live="polite">
-                Natijalar shu yerda ko‘rsatiladi.
-            </div>
-        </article>
-
+        </div>
     </section>
 
 </main>
 
 <footer class="footer">
-    <div class="container">
-        © <span id="current-year">2026</span> MySQL Studio
+    <div class="container footer-inner">
+
+        <div class="footer-info">
+            <strong>MySQL Studio</strong>
+            <p>O‘zbek tilidagi MySQL ta’lim platformasi.</p>
+        </div>
+
+        <p>
+            © <span id="current-year">2026</span>
+            MySQL Studio
+        </p>
+
     </div>
 </footer>
 
