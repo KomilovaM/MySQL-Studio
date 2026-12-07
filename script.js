@@ -1,162 +1,253 @@
 
-
 "use strict";
 
-/* MySQL Studio — Umumiy funksiyalar */
+(() => {
 
-document.addEventListener("DOMContentLoaded", () => {
-
+    const THEME_KEY = "mysql-studio-theme";
     const root = document.documentElement;
-    const themeButton = document.getElementById("theme-toggle");
-    const menuButton = document.getElementById("menu-toggle");
-    const navigation = document.querySelector(".navigation");
 
-    // Rang rejimi
-    function setTheme(theme) {
+    // Saqlangan rang rejimini olish
+
+    function getTheme() {
+        try {
+            const saved = localStorage.getItem(THEME_KEY);
+            return saved === "dark" ? "dark" : "light";
+        } catch {
+            return "light";
+        }
+    }
+
+    function applyTheme(theme) {
         root.setAttribute("data-theme", theme);
 
-        try {
-            localStorage.setItem("mysql-studio-theme", theme);
-        } catch (error) {
-            console.warn(error);
+        const button = document.getElementById("theme-toggle");
+
+        if (button) {
+            button.textContent = theme === "dark" ? "☀" : "☾";
+
+            const label = theme === "dark"
+                ? "Oq rejimga o‘tish"
+                : "Qora rejimga o‘tish";
+
+            button.title = label;
+            button.setAttribute("aria-label", label);
         }
+    }
+
+    applyTheme(getTheme());
+
+    // Bildirishnomalar
+
+    let toastTimer;
+
+    function showToast(message, type = "success") {
+
+        let toast = document.getElementById("studio-toast");
+
+        if (!toast) {
+            toast = document.createElement("div");
+            toast.id = "studio-toast";
+            toast.setAttribute("role", "status");
+            document.body.appendChild(toast);
+        }
+
+        clearTimeout(toastTimer);
+
+        toast.className = "toast " +
+            (type === "error" ? "toast-error" : "toast-success");
+
+        toast.textContent = message;
+        toast.hidden = false;
+
+        toastTimer = setTimeout(() => {
+            toast.hidden = true;
+        }, 3000);
+    }
+
+    // Kodni nusxalash
+
+    async function copyCode(code) {
+
+        code = String(code ?? "");
+
+        if (!code.trim()) {
+            showToast("Nusxalanadigan kod mavjud emas.", "error");
+            return false;
+        }
+
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(code);
+            } else {
+                const area = document.createElement("textarea");
+
+                area.value = code;
+                area.style.position = "fixed";
+                area.style.opacity = "0";
+
+                document.body.appendChild(area);
+                area.select();
+
+                try {
+                    if (!document.execCommand("copy")) {
+                        throw new Error("Copy failed");
+                    }
+                } finally {
+                    area.remove();
+                }
+            }
+
+            showToast("Kod nusxalandi!");
+            return true;
+
+        } catch {
+            showToast("Kodni nusxalab bo‘lmadi.", "error");
+            return false;
+        }
+    }
+
+    // SQL faylini yuklash
+
+    function downloadSQL(code, filename = "main.sql") {
+
+        code = String(code ?? "");
+
+        if (!code.trim()) {
+            showToast("Yuklanadigan kod mavjud emas.", "error");
+            return;
+        }
+
+        try {
+            const blob = new Blob([code], {
+                type: "text/plain;charset=utf-8"
+            });
+
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+
+            link.href = url;
+            link.download = filename;
+
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            setTimeout(() => {
+                URL.revokeObjectURL(url);
+            }, 1000);
+
+            showToast("SQL fayli tayyorlandi.");
+
+        } catch {
+            showToast("Faylni yuklab bo‘lmadi.", "error");
+        }
+    }
+
+    // Barcha sahifalar uchun umumiy funksiyalar
+
+    window.MySQLStudio = Object.freeze({
+        copyCode,
+        downloadSQL,
+        showToast
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+
+        applyTheme(getTheme());
+
+        const themeButton = document.getElementById("theme-toggle");
 
         if (themeButton) {
-            themeButton.textContent = theme === "dark" ? "☀" : "☾";
+
+            themeButton.addEventListener("click", () => {
+
+                const current = root.getAttribute("data-theme");
+
+                const next = current === "dark"
+                    ? "light"
+                    : "dark";
+
+                applyTheme(next);
+
+                try {
+                    localStorage.setItem(THEME_KEY, next);
+                } catch {
+                    // Xotira mavjud bo‘lmasa
+                }
+
+            });
+
         }
-    }
 
-    let savedTheme = "dark";
+        // Mobil menyu
 
-    try {
-        savedTheme = localStorage.getItem("mysql-studio-theme") || "dark";
-    } catch (error) {
-        console.warn(error);
-    }
+        const menuButton = document.getElementById("menu-toggle");
+        const navigation = document.querySelector(".navigation");
 
-    setTheme(savedTheme === "light" ? "light" : "dark");
+        if (menuButton && navigation) {
 
-    themeButton?.addEventListener("click", () => {
-        const current = root.getAttribute("data-theme");
-        setTheme(current === "dark" ? "light" : "dark");
-    });
+            menuButton.setAttribute("aria-expanded", "false");
 
-    // Telefon menyusi
-    function closeMenu() {
-        navigation?.classList.remove("open");
-        menuButton?.setAttribute("aria-expanded", "false");
+            function closeMenu() {
+                navigation.classList.remove("open");
+                menuButton.textContent = "☰";
+                menuButton.setAttribute("aria-expanded", "false");
+            }
 
-        if (menuButton) {
-            menuButton.textContent = "☰";
+            menuButton.addEventListener("click", () => {
+
+                const opened = navigation.classList.toggle("open");
+
+                menuButton.textContent = opened ? "✕" : "☰";
+
+                menuButton.setAttribute(
+                    "aria-expanded",
+                    String(opened)
+                );
+
+            });
+
+            navigation.querySelectorAll("a").forEach(link => {
+                link.addEventListener("click", closeMenu);
+            });
+
+            document.addEventListener("click", event => {
+
+                if (
+                    !navigation.contains(event.target) &&
+                    !menuButton.contains(event.target)
+                ) {
+                    closeMenu();
+                }
+
+            });
+
+            document.addEventListener("keydown", event => {
+                if (event.key === "Escape") {
+                    closeMenu();
+                }
+            });
+
         }
-    }
 
-    menuButton?.addEventListener("click", () => {
-        const opened = navigation?.classList.toggle("open");
+        // Joriy yil
 
-        menuButton.setAttribute("aria-expanded", String(Boolean(opened)));
-        menuButton.textContent = opened ? "✕" : "☰";
-    });
+        const year = document.getElementById("current-year");
 
-    navigation?.querySelectorAll("a").forEach(link => {
-        link.addEventListener("click", closeMenu);
-    });
-
-    document.addEventListener("keydown", event => {
-        if (event.key === "Escape") {
-            closeMenu();
+        if (year) {
+            year.textContent = new Date().getFullYear();
         }
+
     });
 
-    // Joriy yil
-    const year = document.getElementById("current-year");
+    // Boshqa oynalarda rang rejimini yangilash
 
-    if (year) {
-        year.textContent = new Date().getFullYear();
-    }
+    window.addEventListener("storage", event => {
 
-});
+        if (event.key === THEME_KEY) {
+            applyTheme(getTheme());
+        }
 
-// Xabar chiqarish
-function showToast(message, type = "success") {
-
-    document.getElementById("studio-toast")?.remove();
-
-    const toast = document.createElement("div");
-
-    toast.id = "studio-toast";
-    toast.textContent = message;
-    toast.setAttribute("role", "status");
-
-    Object.assign(toast.style, {
-        position: "fixed",
-        bottom: "24px",
-        left: "50%",
-        transform: "translateX(-50%)",
-        padding: "14px 22px",
-        borderRadius: "12px",
-        background: type === "error" ? "#b91c1c" : "#15803d",
-        color: "#ffffff",
-        zIndex: "9999",
-        maxWidth: "90%",
-        textAlign: "center",
-        boxShadow: "0 8px 30px rgba(0,0,0,.25)"
     });
 
-    document.body.appendChild(toast);
-
-    setTimeout(() => toast.remove(), 3000);
-}
-
-// SQL kodini nusxalash
-async function copyCode(code) {
-
-    if (!code || !code.trim()) {
-        showToast("Nusxalash uchun kod mavjud emas.", "error");
-        return false;
-    }
-
-    try {
-        await navigator.clipboard.writeText(code);
-        showToast("Kod nusxalandi!");
-        return true;
-
-    } catch (error) {
-        showToast("Kodni nusxalab bo‘lmadi.", "error");
-        return false;
-    }
-}
-
-// SQL faylini yuklab olish
-function downloadSQL(code, filename = "mysql-studio.sql") {
-
-    if (!code || !code.trim()) {
-        showToast("Yuklab olish uchun kod mavjud emas.", "error");
-        return;
-    }
-
-    const blob = new Blob([code], {
-        type: "text/plain;charset=utf-8"
-    });
-
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.download = filename;
-
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-    showToast("SQL fayli yuklab olindi.");
-}
-
-// Umumiy funksiyalar
-window.MySQLStudio = Object.freeze({
-    copyCode,
-    downloadSQL,
-    showToast
-});
+})();
