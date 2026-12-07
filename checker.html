@@ -1,0 +1,158 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MySQL Studio — Kod tekshiruvchi</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+    <script src="checker.js" defer></script>
+    <style>
+        .code-editor {
+            width: 100%;
+            min-height: 300px;
+            padding: 16px;
+            background: #0d1525;
+            color: #93c5fd;
+            font-family: monospace;
+            font-size: 14px;
+            resize: vertical;
+        }
+
+        .check-item {
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-left: 4px solid #f59e0b;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .check-error {
+            border-left-color: #ef4444;
+        }
+
+        .check-success {
+            border-left-color: #22c55e;
+        }
+
+        @media (max-width: 800px) {
+            .checker-layout {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div class="container header-inner">
+        <a href="index.html" class="logo">
+            <span class="logo-icon">SQL</span>
+            <span>MySQL<span class="accent">Studio</span></span>
+        </a>
+
+        <nav class="navigation">
+            <a href="index.html">Bosh sahifa</a>
+            <a href="library.html">Kutubxona</a>
+            <a href="learn.html">O‘rganish</a>
+            <a href="compiler.html">Kompilyator</a>
+            <a href="checker.html" class="active">Kod tekshiruvchi</a>
+        </nav>
+
+        <div class="header-actions">
+            <button id="theme-toggle" class="icon-button" aria-label="Rang rejimi">☀</button>
+            <button id="menu-toggle" class="icon-button menu-toggle" aria-label="Menyu">☰</button>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="page-header">
+        <span class="eyebrow">SQL tahlil tizimi</span>
+        <h1>Kod tekshiruvchi</h1>
+        <p>SQL kodidagi keng tarqalgan xatolarni aniqlang va tuzatish takliflarini oling.</p>
+    </section>
+
+    <section class="workspace checker-layout">
+
+        <article class="panel stack">
+            <h2>SQL kodingiz</h2>
+
+            <textarea
+                id="source-code"
+                class="code-editor"
+                spellcheck="false"
+                autocapitalize="off"
+                placeholder="Tekshiriladigan SQL kodini yozing..."
+            ></textarea>
+
+            <div class="toolbar">
+                <button id="analyze-code" class="btn btn-primary">
+                    Tekshirish
+                </button>
+
+                <button id="clear-source" class="btn btn-danger">
+                    Tozalash
+                </button>
+
+                <button id="load-example" class="btn btn-secondary">
+                    Xatoli namuna
+                </button>
+            </div>
+
+            <h3>Tekshiruv natijalari</h3>
+
+            <div id="check-results" aria-live="polite">
+                Kod hali tekshirilmagan.
+            </div>
+        </article>
+
+        <article class="panel stack">
+
+            <h2>Tuzatish taklifi</h2>
+
+            <textarea
+                id="fixed-code"
+                class="code-editor"
+                spellcheck="false"
+                placeholder="Tuzatilgan kod shu yerda chiqadi..."
+            ></textarea>
+
+            <div class="toolbar">
+                <button id="copy-fixed" class="btn btn-secondary">
+                    Nusxalash
+                </button>
+
+                <button id="download-fixed" class="btn btn-secondary">
+                    SQL yuklash
+                </button>
+
+                <button id="run-fixed" class="btn btn-success">
+                    Kompilyatorda ochish
+                </button>
+            </div>
+
+            <section class="panel">
+                <h3>Muhim eslatma</h3>
+                <p class="muted">
+                    Tekshiruvchi keng tarqalgan sintaksis xatolarini
+                    aniqlaydi. Yakuniy tekshiruv MySQL serverida bajariladi.
+                </p>
+            </section>
+
+        </article>
+
+    </section>
+
+</main>
+
+<footer class="footer">
+    <div class="container">
+        © <span id="current-year">2026</span> MySQL Studio
+    </div>
+</footer>
+
+</body>
+</html>
