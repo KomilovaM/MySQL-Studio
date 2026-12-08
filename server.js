@@ -3,7 +3,6 @@
 
 const express = require("express");
 const mysql = require("mysql2/promise");
-const cors = require("cors");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 const crypto = require("crypto");
@@ -24,17 +23,14 @@ app.disable("x-powered-by");
 
 app.use(helmet());
 
-app.use(cors({
-    origin: "https://komilovam.github.io",
-    methods: ["GET", "POST"],
-    allowedHeaders: ["Content-Type"]
-}));
-
 app.use(express.json({
     limit: "100kb"
 }));
 
+// Umumiy so‘rovlar cheklovi
+
 app.use(rateLimit({
+    keyGenerator: () => "mysql-studio",
     windowMs: 60 * 1000,
     limit: 20,
     standardHeaders: true,
@@ -79,10 +75,18 @@ function verifySecret(req, res, next) {
 function getConfig() {
 
     if (!MYSQL_URL) {
-        throw new Error("MySQL sozlanmagan.");
+        const error = new Error("MySQL sozlanmagan.");
+        error.code = "MYSQL_URL_MISSING";
+        throw error;
     }
 
     const url = new URL(MYSQL_URL);
+
+    if (url.protocol !== "mysql:") {
+        const error = new Error("URL formati noto‘g‘ri.");
+        error.code = "MYSQL_URL_INVALID";
+        throw error;
+    }
 
     return {
         host: url.hostname,
@@ -125,12 +129,19 @@ app.get("/api/mysql", verifySecret, async (req, res) => {
             timeout: 3000
         });
 
+        console.log("MySQL connection successful");
+
         res.json({
             ready: true,
             engine: "MySQL"
         });
 
-    } catch {
+    } catch (error) {
+
+        console.error(
+            "MYSQL_CONNECTION_ERROR:",
+            error.code || error.name || "UNKNOWN"
+        );
 
         res.status(503).json({
             ready: false,
@@ -340,6 +351,9 @@ function translateError(error) {
         ER_QUERY_TIMEOUT:
             "SQL bajarish vaqti tugadi.",
 
+        ER_QUERY_INTERRUPTED:
+            "SQL bajarilishi to‘xtatildi.",
+
         PROTOCOL_SEQUENCE_TIMEOUT:
             "SQL bajarish vaqti tugadi.",
 
@@ -350,7 +364,22 @@ function translateError(error) {
             "Bu bazaga murojaat qilish taqiqlangan.",
 
         ER_ACCESS_DENIED_ERROR:
-            "MySQL ulanishida ruxsat xatosi."
+            "MySQL ulanishida ruxsat xatosi.",
+
+        ECONNREFUSED:
+            "MySQL ulanishni rad etdi.",
+
+        ENOTFOUND:
+            "MySQL serveri topilmadi.",
+
+        ETIMEDOUT:
+            "MySQL ulanish vaqti tugadi.",
+
+        MYSQL_URL_MISSING:
+            "MySQL ulanish sozlamasi mavjud emas.",
+
+        MYSQL_URL_INVALID:
+            "MySQL ulanish manzili noto‘g‘ri."
 
     };
 
@@ -441,23 +470,26 @@ app.post("/api/mysql", verifySecret, async (req, res) => {
 
         admin = await mysql.createConnection(config);
 
-        await admin.query(
-            `CREATE DATABASE \`${database}\`
-             CHARACTER SET utf8mb4`
-        );
+        await admin.query({
+            sql: `CREATE DATABASE \`${database}\`
+                  CHARACTER SET utf8mb4`,
+            timeout: 4000
+        });
 
-        await admin.query(
-            `CREATE USER '${username}'@'%'
-             IDENTIFIED BY '${password}'
-             WITH MAX_USER_CONNECTIONS 1`
-        );
+        await admin.query({
+            sql: `CREATE USER '${username}'@'%'
+                  IDENTIFIED BY '${password}'
+                  WITH MAX_USER_CONNECTIONS 1`,
+            timeout: 4000
+        });
 
-        await admin.query(
-            `GRANT SELECT, INSERT, UPDATE, DELETE,
-             CREATE, ALTER, DROP, INDEX
-             ON \`${database}\`.*
-             TO '${username}'@'%'`
-        );
+        await admin.query({
+            sql: `GRANT SELECT, INSERT, UPDATE, DELETE,
+                  CREATE, ALTER, DROP, INDEX
+                  ON \`${database}\`.*
+                  TO '${username}'@'%'`,
+            timeout: 4000
+        });
 
         connection = await mysql.createConnection({
 
@@ -476,9 +508,10 @@ app.post("/api/mysql", verifySecret, async (req, res) => {
 
             timedOut = true;
 
-            admin.query(
-                `KILL CONNECTION ${threadId}`
-            ).catch(() => {});
+            admin.query({
+                sql: `KILL CONNECTION ${threadId}`,
+                timeout: 3000
+            }).catch(() => {});
 
             connection.destroy();
 
@@ -544,7 +577,12 @@ app.post("/api/mysql", verifySecret, async (req, res) => {
 
     } catch (error) {
 
-        status = 400;
+        console.error(
+            "MYSQL_EXECUTION_ERROR:",
+            error.code || error.name || "UNKNOWN"
+        );
+
+        status = timedOut ? 504 : 400;
 
         result = {
 
@@ -569,15 +607,25 @@ app.post("/api/mysql", verifySecret, async (req, res) => {
             await admin.query({
                 sql: `DROP DATABASE IF EXISTS \`${database}\``,
                 timeout: 5000
-            }).catch(() => {
-                console.error("Vaqtinchalik baza tozalanmadi.");
+            }).catch((error) => {
+
+                console.error(
+                    "DATABASE_CLEANUP_ERROR:",
+                    error.code || "UNKNOWN"
+                );
+
             });
 
             await admin.query({
                 sql: `DROP USER IF EXISTS '${username}'@'%'`,
                 timeout: 5000
-            }).catch(() => {
-                console.error("Vaqtinchalik foydalanuvchi tozalanmadi.");
+            }).catch((error) => {
+
+                console.error(
+                    "USER_CLEANUP_ERROR:",
+                    error.code || "UNKNOWN"
+                );
+
             });
 
             admin.destroy();
@@ -607,6 +655,11 @@ app.use((req, res) => {
 
 app.use((error, req, res, next) => {
 
+    console.error(
+        "SERVER_ERROR:",
+        error.code || error.name || "UNKNOWN"
+    );
+
     res.status(400).json({
         ok: false,
         error: "So‘rovni qayta ishlashda xatolik."
@@ -622,12 +675,14 @@ app.listen(PORT, "0.0.0.0", () => {
         `MySQL Studio API: ${PORT}`
     );
 
-    if (!MYSQL_URL) {
-        console.error("MYSQL_URL sozlanmagan.");
-    }
+    console.log(
+        "MYSQL_URL:",
+        MYSQL_URL ? "CONFIGURED" : "MISSING"
+    );
 
-    if (!API_SECRET) {
-        console.error("API_SECRET sozlanmagan.");
-    }
+    console.log(
+        "API_SECRET:",
+        API_SECRET ? "CONFIGURED" : "MISSING"
+    );
 
 });
