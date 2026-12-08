@@ -94,6 +94,10 @@ function getConfig() {
         user: decodeURIComponent(url.username),
         password: decodeURIComponent(url.password),
         connectTimeout: 5000,
+        serverPublicKey: Buffer.from(
+    process.env.MYSQL_PUBLIC_KEY_BASE64,
+    "base64"
+).toString("utf8"),
         multipleStatements: false,
         dateStrings: true,
         supportBigNumbers: true,
