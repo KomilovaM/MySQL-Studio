@@ -12,6 +12,7 @@ const app = express();
 
 const PORT = Number(process.env.PORT || 3000);
 const MYSQL_URL = process.env.MYSQL_URL;
+const API_SECRET = process.env.API_SECRET;
 
 const MAX_SQL_LENGTH = 20000;
 const MAX_ROWS = 200;
@@ -20,6 +21,7 @@ const MAX_CONCURRENT = 2;
 let activeRequests = 0;
 
 app.disable("x-powered-by");
+
 app.use(helmet());
 
 app.use(cors({
@@ -42,6 +44,35 @@ app.use(rateLimit({
         error: "So‘rovlar ko‘payib ketdi. Biroz kuting."
     }
 }));
+
+// API himoyasi
+
+function verifySecret(req, res, next) {
+
+    const secret = req.get("x-api-secret");
+
+    if (!API_SECRET || !secret) {
+        return res.status(401).json({
+            ok: false,
+            error: "Ruxsat berilmagan."
+        });
+    }
+
+    const expected = Buffer.from(API_SECRET);
+    const received = Buffer.from(secret);
+
+    if (
+        expected.length !== received.length ||
+        !crypto.timingSafeEqual(expected, received)
+    ) {
+        return res.status(401).json({
+            ok: false,
+            error: "Ruxsat berilmagan."
+        });
+    }
+
+    next();
+}
 
 // MySQL ulanish sozlamalari
 
@@ -77,7 +108,9 @@ app.get("/", (req, res) => {
 
 });
 
-app.get("/api/mysql", async (req, res) => {
+// MySQL holatini tekshirish
+
+app.get("/api/mysql", verifySecret, async (req, res) => {
 
     let connection;
 
@@ -87,7 +120,10 @@ app.get("/api/mysql", async (req, res) => {
             getConfig()
         );
 
-        await connection.query("SELECT 1");
+        await connection.query({
+            sql: "SELECT 1",
+            timeout: 3000
+        });
 
         res.json({
             ready: true,
@@ -104,7 +140,7 @@ app.get("/api/mysql", async (req, res) => {
     } finally {
 
         if (connection) {
-            await connection.end().catch(() => {});
+            connection.destroy();
         }
 
     }
@@ -243,7 +279,7 @@ function splitSQL(sql) {
     return statements;
 }
 
-// Ruxsat etilgan buyruqlar
+// SQL buyruqlarini tekshirish
 
 function validateSQL(statement) {
 
@@ -271,7 +307,7 @@ function validateSQL(statement) {
 
 }
 
-// Xatolarni o‘zbekcha tushuntirish
+// MySQL xatolarini tarjima qilish
 
 function translateError(error) {
 
@@ -304,8 +340,17 @@ function translateError(error) {
         ER_QUERY_TIMEOUT:
             "SQL bajarish vaqti tugadi.",
 
+        PROTOCOL_SEQUENCE_TIMEOUT:
+            "SQL bajarish vaqti tugadi.",
+
         ER_TABLEACCESS_DENIED_ERROR:
-            "Bu jadvalga murojaat qilish taqiqlangan."
+            "Bu jadvalga murojaat qilish taqiqlangan.",
+
+        ER_DBACCESS_DENIED_ERROR:
+            "Bu bazaga murojaat qilish taqiqlangan.",
+
+        ER_ACCESS_DENIED_ERROR:
+            "MySQL ulanishida ruxsat xatosi."
 
     };
 
@@ -315,7 +360,7 @@ function translateError(error) {
 
 // SQL bajarish
 
-app.post("/api/mysql", async (req, res) => {
+app.post("/api/mysql", verifySecret, async (req, res) => {
 
     const sql = req.body?.sql;
 
@@ -521,15 +566,21 @@ app.post("/api/mysql", async (req, res) => {
 
         if (admin) {
 
-            await admin.query(
-                `DROP DATABASE IF EXISTS \`${database}\``
-            ).catch(() => {});
+            await admin.query({
+                sql: `DROP DATABASE IF EXISTS \`${database}\``,
+                timeout: 5000
+            }).catch(() => {
+                console.error("Vaqtinchalik baza tozalanmadi.");
+            });
 
-            await admin.query(
-                `DROP USER IF EXISTS '${username}'@'%'`
-            ).catch(() => {});
+            await admin.query({
+                sql: `DROP USER IF EXISTS '${username}'@'%'`,
+                timeout: 5000
+            }).catch(() => {
+                console.error("Vaqtinchalik foydalanuvchi tozalanmadi.");
+            });
 
-            await admin.end().catch(() => {});
+            admin.destroy();
 
         }
 
@@ -541,7 +592,7 @@ app.post("/api/mysql", async (req, res) => {
 
 });
 
-// Noto‘g‘ri so‘rovlar
+// Noto‘g‘ri manzillar
 
 app.use((req, res) => {
 
@@ -552,6 +603,8 @@ app.use((req, res) => {
 
 });
 
+// Server xatolari
+
 app.use((error, req, res, next) => {
 
     res.status(400).json({
@@ -561,10 +614,20 @@ app.use((error, req, res, next) => {
 
 });
 
+// Serverni ishga tushirish
+
 app.listen(PORT, "0.0.0.0", () => {
 
     console.log(
         `MySQL Studio API: ${PORT}`
     );
+
+    if (!MYSQL_URL) {
+        console.error("MYSQL_URL sozlanmagan.");
+    }
+
+    if (!API_SECRET) {
+        console.error("API_SECRET sozlanmagan.");
+    }
 
 });
